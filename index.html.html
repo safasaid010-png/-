@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>قرعة إعلان الفائزات التفاعلية</title>
+    <!-- خطوط عربية واضحة وعصرية -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- أيقونات Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- مكتبة قصاصات الاحتفال Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                        display: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        royal: {
+                            800: '#2e1065',
+                            900: '#1e0944',
+                            950: '#13052e',
+                        },
+                        gold: {
+                            300: '#fde047',
+                            400: '#facc15',
+                            500: '#eab308',
+                        }
+                    },
+                    animation: {
+                        'float': 'float 3s ease-in-out infinite',
+                        'pop-in': 'popIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-8px)' },
+                        },
+                        popIn: {
+                            '0%': { opacity: '0', transform: 'scale(0.7) translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'scale(1) translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(236, 72, 153, 0.55);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(236, 72, 153, 0.85);
+        }
+
+        .bg-royal-gradient {
+            background: radial-gradient(circle at top right, #4c1d95 0%, #2e1065 45%, #13052e 100%);
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .winner-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.05) 100%);
+            border: 1px solid rgba(250, 204, 21, 0.45);
+            box-shadow: 0 10px 30px -5px rgba(236, 72, 153, 0.25), inset 0 0 20px rgba(250, 204, 21, 0.1);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .winner-card:hover {
+            transform: translateY(-3px) scale(1.01);
+            box-shadow: 0 15px 35px -5px rgba(250, 204, 21, 0.4);
+        }
+
+        .countdown-number {
+            text-shadow: 0 0 35px rgba(236, 72, 153, 0.8), 0 0 70px rgba(250, 204, 21, 0.55);
+            animation: pulseScale 1s ease-in-out infinite;
+        }
+
+        @keyframes pulseScale {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.12); }
+        }
+
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+</head>
+<body class="bg-royal-gradient text-white min-h-screen flex flex-col justify-between selection:bg-pink-500 selection:text-white overflow-x-hidden">
+
+    <!-- إضاءة خلفية زخرفية -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div class="absolute -top-24 -right-24 w-96 h-96 bg-pink-600/20 rounded-full blur-3xl"></div>
+        <div class="absolute top-1/2 -left-24 w-80 h-80 bg-purple-500/20 rounded-full blur-3xl"></div>
+        <div class="absolute -bottom-24 right-1/3 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl"></div>
+    </div>
+
+    <!-- شريط العنوان والأدوات العلوية -->
+    <header class="relative z-10 w-full max-w-6xl mx-auto px-4 pt-6 pb-2 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-pink-500 to-amber-400 flex items-center justify-center shadow-lg shadow-pink-500/30">
+                <i data-lucide="crown" class="w-7 h-7 text-royal-950"></i>
+            </div>
+            <div>
+                <h1 class="font-display font-extrabold text-xl sm:text-2xl bg-clip-text text-transparent bg-gradient-to-l from-amber-300 via-pink-200 to-white">
+                    قرعة إعلان الفائزات التفاعلية
+                </h1>
+                <p class="text-xs sm:text-sm text-purple-200/80">عد تنازلي مشوق وإعلان متتابع للفائزات</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+            <!-- زر كتم/تفعيل الصوت -->
+            <button id="toggleSoundBtn" type="button" onclick="toggleSound()" class="p-3 rounded-2xl glass-panel hover:bg-white/15 transition flex items-center gap-2 text-sm font-medium text-pink-200 cursor-pointer">
+                <i id="soundIcon" data-lucide="volume-2" class="w-5 h-5 text-amber-400"></i>
+                <span class="hidden sm:inline" id="soundLabel">الصوت مفعل</span>
+            </button>
+
+            <!-- زر وضع العرض للجمهور (لإخفاء الإعدادات والفائزات المحددة مسبقاً) -->
+            <button id="togglePresentationBtn" type="button" onclick="togglePresentationMode()" class="p-3 rounded-2xl glass-panel hover:bg-white/15 transition flex items-center gap-2 text-sm font-bold text-amber-300 border-amber-400/30 cursor-pointer">
+                <i id="presentationIcon" data-lucide="monitor-play" class="w-5 h-5 text-amber-400"></i>
+                <span id="presentationLabel">وضع العرض للجمهور</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- حاوية التنبيهات المدمجة داخل الصفحة -->
+    <div id="toastContainer" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-11/12 max-w-md pointer-events-none"></div>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="relative z-10 flex-grow w-full max-w-6xl mx-auto px-4 py-5 flex flex-col gap-6">
+
+        <!-- القسم السري للمنظمة: تحديد المراكز مسبقاً + أسماء التمويه + الإعدادات -->
+        <section id="setupPanel" class="w-full glass-panel rounded-3xl p-5 sm:p-6 transition-all duration-300 border border-amber-400/25">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-3 border-b border-white/10">
+                <div>
+                    <h2 class="font-display font-bold text-lg sm:text-xl flex items-center gap-2 text-amber-300">
+                        <i data-lucide="lock" class="w-5 h-5 text-pink-400"></i>
+                        تحديد الفائزات حسب المركز (سري قبل العرض)
+                    </h2>
+                    <p class="text-xs sm:text-sm text-purple-200/75 mt-0.5">
+                        حددي اسم الفائزة في كل مركز؛ وبعد الانتهاء اضغطي على <strong>"وضع العرض للجمهور"</strong> لإخفاء هذه القائمة تماماً.
+                    </p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="fillDemoSetup()" class="text-xs sm:text-sm px-3 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-300/30 transition flex items-center gap-1.5 font-medium cursor-pointer">
+                        <i data-lucide="wand-2" class="w-4 h-4 text-amber-300"></i>
+                        <span>تعبئة مثال تجريبي</span>
+                    </button>
+                    <button type="button" onclick="addRankSlot()" class="text-xs sm:text-sm px-3.5 py-1.5 rounded-xl bg-pink-500/25 hover:bg-pink-500/40 text-pink-100 border border-pink-400/40 transition flex items-center gap-1.5 font-bold cursor-pointer">
+                        <i data-lucide="plus-circle" class="w-4 h-4 text-pink-300"></i>
+                        <span>إضافة مركز</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- شبكة خانات المراكز المحددة مسبقاً -->
+            <div id="ranksContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 mb-6">
+                <!-- يتم توليد الخانات ديناميكياً عبر الجافاسكربت -->
+            </div>
+
+            <!-- قائمة أسماء التمويه التي تتقلب في الخلفية أثناء العد التنازلي -->
+            <div class="mb-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <label for="decoyNamesInput" class="text-sm font-semibold text-purple-100 flex items-center gap-2">
+                        <i data-lucide="shuffle" class="w-4 h-4 text-pink-400"></i>
+                        <span>أسماء إضافية للتقليب في الخلفية (للتمويه والتشويق أثناء العد):</span>
+                    </label>
+                    <span id="decoyCountBadge" class="px-3 py-0.5 rounded-full text-xs font-bold bg-purple-500/25 text-purple-200 border border-purple-400/30">
+                        0 اسم في القرعة
+                    </span>
+                </div>
+
+                <textarea id="decoyNamesInput" rows="3" oninput="updateDecoyBadge()"
+                    placeholder="اكتبي أسماء باقي المتسابقات هنا (كل اسم في سطر أو مفصولة بفاصلة) لتتقلب بسرعة على الشاشة أثناء العد التنازلي..."
+                    class="w-full rounded-2xl bg-royal-950/65 border border-purple-400/30 focus:border-pink-400 focus:ring-2 focus:ring-pink-400/25 p-3.5 text-white placeholder-purple-300/45 text-sm sm:text-base leading-relaxed resize-y min-h-[85px] outline-none transition"></textarea>
+            </div>
+
+            <!-- شريط التحكم بإعدادات العرض والصوت -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <!-- مدة العد التنازلي -->
+                <div class="bg-royal-950/50 p-3.5 rounded-2xl border border-white/10">
+                    <label for="countdownSeconds" class="block text-xs text-purple-200 mb-2">مدة العد التنازلي لكل فائزة (ثواني)</label>
+                    <div class="flex items-center justify-between">
+                        <button type="button" onclick="adjustNumber('countdownSeconds', -1, 1, 30)" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-pink-500/40 flex items-center justify-center font-bold text-lg transition cursor-pointer">-</button>
+                        <input type="number" id="countdownSeconds" value="5" min="1" max="30" onchange="sanitizeNumberInput('countdownSeconds', 1, 30, 5)" class="w-12 text-center bg-transparent font-display font-extrabold text-xl text-pink-300 outline-none">
+                        <button type="button" onclick="adjustNumber('countdownSeconds', 1, 1, 30)" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-pink-500/40 flex items-center justify-center font-bold text-lg transition cursor-pointer">+</button>
+                    </div>
+                </div>
+
+                <!-- نوع صوت التوتر -->
+                <div class="bg-royal-950/50 p-3.5 rounded-2xl border border-white/10 flex flex-col justify-between">
+                    <label for="tensionSoundSelect" class="block text-xs text-purple-200 mb-2">صوت التوتر والعد</label>
+                    <div class="flex items-center gap-1.5">
+                        <select id="tensionSoundSelect" class="w-full rounded-xl bg-royal-900 border border-white/15 focus:border-amber-400 text-xs sm:text-sm text-amber-200 font-bold py-2 px-2.5 outline-none cursor-pointer">
+                            <option value="drumroll" selected>🥁 قرع طبول متسارع</option>
+                            <option value="heartbeat">💓 دقات قلب عميقة</option>
+                            <option value="gameshow">⚡ نبضات مسابقة سريعة</option>
+                        </select>
+                        <button type="button" onclick="previewTensionSound()" title="تجربة الصوت" class="shrink-0 px-3 py-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/30 text-amber-200 text-xs font-bold transition cursor-pointer flex items-center gap-1">
+                            <i data-lucide="volume-1" class="w-4 h-4"></i>
+                            <span>تجربة</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ترتيب الإعلان -->
+                <div class="bg-royal-950/50 p-3.5 rounded-2xl border border-white/10 flex flex-col justify-between">
+                    <span class="block text-xs text-purple-200 mb-2">ترتيب الإعلان</span>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="revealOrder" value="desc" checked class="peer sr-only">
+                            <div class="text-center py-2 px-1.5 rounded-xl text-xs font-bold bg-white/5 border border-white/10 peer-checked:bg-amber-500/35 peer-checked:border-amber-400 peer-checked:text-amber-200 transition">
+                                تشويقي: الأخير ← الأول
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="revealOrder" value="asc" class="peer sr-only">
+                            <div class="text-center py-2 px-1.5 rounded-xl text-xs font-bold bg-white/5 border border-white/10 peer-checked:bg-pink-500/35 peer-checked:border-pink-400 peer-checked:text-white transition">
+                                الأول ← الأخير
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- القسم السفلي: مسرح العد التنازلي وإعلان الفائزات -->
+        <section id="stagePanel" class="w-full glass-panel rounded-3xl p-6 sm:p-8 min-h-[430px] flex flex-col items-center justify-center text-center relative overflow-hidden">
+
+            <!-- تنبيه داخلي واضح في حال نقص البيانات -->
+            <div id="validationAlert" class="hidden w-full max-w-xl mb-5 p-4 rounded-2xl bg-rose-500/20 border border-rose-400/50 text-rose-100 text-sm font-medium flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 text-right">
+                    <i data-lucide="alert-circle" class="w-5 h-5 text-rose-300 shrink-0"></i>
+                    <span id="validationAlertText">يرجى إدخال أسماء الفائزات أولاً.</span>
+                </div>
+                <button type="button" onclick="hideValidationAlert()" class="text-rose-200 hover:text-white p-1 cursor-pointer" aria-label="إغلاق التنبيه">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- الحالة 1: شاشة البداية -->
+            <div id="idleState" class="w-full flex flex-col items-center justify-center py-6">
+                <div class="w-24 h-24 rounded-full bg-gradient-to-tr from-pink-500/30 to-amber-400/30 border border-amber-300/40 flex items-center justify-center mb-6 animate-float shadow-xl shadow-pink-500/20">
+                    <i data-lucide="trophy" class="w-12 h-12 text-amber-300"></i>
+                </div>
+                <h2 class="font-display font-extrabold text-2xl sm:text-4xl mb-3 text-white">
+                    مستعدات لمعرفة الفائزات؟
+                </h2>
+                <p class="text-purple-200/80 max-w-lg mb-8 text-sm sm:text-base">
+                    سيتم إجراء عد تنازلي مستقل لكل مركز وإعلان الفائزة وسط أجواء احتفالية واحدة تلو الأخرى!
+                </p>
+
+                <button type="button" onclick="startRaffle()" class="group relative inline-flex items-center justify-center gap-3 px-8 py-4 sm:px-10 sm:py-5 font-display font-extrabold text-lg sm:text-xl text-royal-950 bg-gradient-to-l from-amber-300 via-amber-400 to-pink-300 rounded-2xl shadow-xl shadow-amber-500/30 hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer">
+                    <i data-lucide="play" class="w-6 h-6 fill-royal-950"></i>
+                    <span>ابدأ السحب الآن!</span>
+                </button>
+            </div>
+
+            <!-- الحالة 2: شاشة السحب المتتابع -->
+            <div id="activeRaffleState" class="hidden w-full max-w-4xl flex flex-col items-center">
+
+                <!-- شريط التقدم وزر إيقاف السحب -->
+                <div class="w-full flex items-center justify-between gap-2 mb-4 pb-3 border-b border-white/10">
+                    <span id="raffleProgressBadge" class="px-3.5 py-1 rounded-full bg-purple-500/30 border border-purple-400/30 text-purple-100 text-xs sm:text-sm font-bold">
+                        الجولة 1 من 3
+                    </span>
+                    <button type="button" onclick="stopRaffle()" class="px-3.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/40 border border-rose-400/30 text-rose-200 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition cursor-pointer">
+                        <i data-lucide="square" class="w-3.5 h-3.5 fill-rose-300"></i>
+                        <span>إيقاف السحب</span>
+                    </button>
+                </div>
+
+                <!-- صندوق العد التنازلي وتقليب الأسماء -->
+                <div id="countdownBox" class="w-full max-w-xl flex flex-col items-center justify-center py-4 mb-5 bg-royal-950/45 rounded-3xl border border-pink-400/25 px-4">
+                    <span id="currentTargetLabel" class="px-4 py-1.5 rounded-full bg-pink-500/25 border border-pink-400/40 text-pink-200 text-sm sm:text-base font-bold mb-2">
+                        جاري السحب على المركز الثالث...
+                    </span>
+
+                    <div id="countdownDisplay" class="countdown-number font-display font-black text-7xl sm:text-8xl text-transparent bg-clip-text bg-gradient-to-b from-amber-200 via-amber-400 to-pink-500 my-1 select-none">
+                        5
+                    </div>
+
+                    <div class="mt-2 w-full max-w-sm bg-royal-950/85 border border-white/10 rounded-2xl py-2.5 px-4">
+                        <div id="shufflingName" class="font-display font-bold text-lg sm:text-xl text-amber-200 truncate">
+                            ...
+                        </div>
+                    </div>
+                </div>
+
+                <!-- فاصل الانتقال بين فائزة وأخرى -->
+                <div id="intermissionBox" class="hidden w-full max-w-xl flex-col items-center justify-center py-4 mb-5 bg-gradient-to-r from-amber-500/15 via-pink-500/20 to-amber-500/15 rounded-3xl border border-amber-300/40 px-4">
+                    <p id="intermissionMessage" class="font-display font-bold text-base sm:text-lg text-amber-200 mb-3">
+                        🎉 ألف مبروك! نستعد للسحب على المركز التالي...
+                    </p>
+                    <!-- شريط تقدم الانتظار -->
+                    <div class="w-full max-w-xs h-1.5 bg-royal-950/70 rounded-full overflow-hidden mb-3.5 border border-white/10">
+                        <div id="intermissionProgressBar" class="h-full bg-gradient-to-l from-amber-300 to-pink-400 w-full"></div>
+                    </div>
+                    <button type="button" onclick="skipIntermission()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-royal-950 font-display font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-md transition cursor-pointer">
+                        <i data-lucide="fast-forward" class="w-4 h-4"></i>
+                        <span>متابعة للفائزة التالية فوراً</span>
+                    </button>
+                </div>
+
+                <!-- عنوان القائمة النهائية -->
+                <div id="finalHeaderBox" class="hidden w-full flex-col items-center mb-4">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-300 text-sm font-bold mb-2">
+                        <i data-lucide="party-popper" class="w-4 h-4"></i>
+                        <span>اكتمل السحب! ألف مبروك لجميع الفائزات</span>
+                    </div>
+                    <h2 class="font-display font-black text-2xl sm:text-3xl text-white">
+                        قائمة الفائزات النهائية
+                    </h2>
+                </div>
+
+                <!-- بطاقات الفائزات -->
+                <div id="winnersGrid" class="w-full grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-5 max-h-[380px] overflow-y-auto p-1"></div>
+
+                <!-- أزرار ما بعد السحب -->
+                <div id="finalActionsBox" class="hidden flex-wrap items-center justify-center gap-3 w-full pt-3 border-t border-white/10">
+                    <button type="button" onclick="startRaffle()" class="px-6 py-3 rounded-2xl font-display font-bold text-base bg-gradient-to-l from-amber-400 to-pink-400 text-royal-950 hover:opacity-95 active:scale-95 transition flex items-center gap-2 shadow-lg shadow-pink-500/25 cursor-pointer">
+                        <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+                        <span>إعادة العرض</span>
+                    </button>
+
+                    <button type="button" onclick="copyWinners()" class="px-5 py-3 rounded-2xl font-medium text-sm sm:text-base bg-white/10 hover:bg-white/20 border border-white/20 text-white transition flex items-center gap-2 cursor-pointer">
+                        <i data-lucide="copy" class="w-5 h-5 text-amber-300"></i>
+                        <span>نسخ قائمة الفائزات</span>
+                    </button>
+
+                    <button type="button" onclick="fireCelebrationConfetti(true)" class="p-3 rounded-2xl bg-pink-500/20 hover:bg-pink-500/30 border border-pink-400/30 text-pink-200 transition cursor-pointer" title="إطلاق قصاصات الاحتفال">
+                        <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- تذييل الصفحة -->
+    <footer class="relative z-10 text-center py-4 text-xs text-purple-300/60">
+        قرعة الفائزات التفاعلية — تعمل بسلاسة على الجوال والكمبيوتر
+    </footer>
+
+    <!-- عنصر مساعد للنسخ الآمن داخل الإطارات المدمجة -->
+    <textarea id="clipboardHelper" class="sr-only" aria-hidden="true"></textarea>
+
+    <script>
+        // تهيئة الأيقونات بأمان
+        function refreshIcons() {
+            if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+                lucide.createIcons();
+            }
+        }
+
+        // حالة التطبيق
+        let isSoundEnabled = true;
+        let isPresentationMode = false;
+        let currentWinnersList = [];
+        let isDrawing = false;
+        let audioCtx = null;
+
+        // قائمة المراكز المحددة مسبقاً (الافتراضي: 3 مراكز)
+        let preassignedRanks = [
+            { rank: 1, name: '' },
+            { rank: 2, name: '' },
+            { rank: 3, name: '' }
+        ];
+
+        // مؤقتات السحب المتتابع
+        let activeTimerInterval = null;
+        let activeShuffleInterval = null;
+        let activeSuspenseTimeout = null;
+        let activeIntermissionTimeout = null;
+        let previewStopTimeout = null;
+        let raffleQueue = [];
+        let currentStepIndex = 0;
+        let activeShufflePool = [];
+        let noiseBufferCache = null;
+
+        // أسماء تمويه افتراضية في حال لم تكتب المنظمة أسماء إضافية
+        const fallbackDecoyNames = [
+            "سارة أحمد", "نورة محمد", "ريم عبدالله", "لمى خالد",
+            "جود فهد", "دانة سعد", "شهد عبدالعزيز", "لجين عمر",
+            "هيا سلطان", "غلا تركي", "مي ناصر", "يارا ماجد",
+            "أمل إبراهيم", "بشاير علي", "تغريد صالح", "حنان يوسف"
+        ];
+
+        // مسمى المركز باللغة العربية
+        function getRankTitle(rankNumber) {
+            const labels = [
+                "المركز الأول", "المركز الثاني", "المركز الثالث",
+                "المركز الرابع", "المركز الخامس", "المركز السادس",
+                "المركز السابع", "المركز الثامن", "المركز التاسع", "المركز العاشر"
+            ];
+            return labels[rankNumber - 1] || `المركز رقم ${rankNumber}`;
+        }
+
+        // رسم خانات المراكز المحددة مسبقاً
+        function renderRankSlots() {
+            const container = document.getElementById('ranksContainer');
+            container.innerHTML = '';
+
+            preassignedRanks.forEach((item, index) => {
+                const rankNumber = index + 1;
+                item.rank = rankNumber;
+                const rankTitle = getRankTitle(rankNumber);
+
+                // ألوان مميزة للمراكز الثلاثة الأولى
+                let badgeStyle = 'bg-purple-500/30 text-purple-200 border-purple-400/40';
+                if (rankNumber === 1) badgeStyle = 'bg-gradient-to-br from-amber-300 to-amber-500 text-royal-950 font-black';
+                else if (rankNumber === 2) badgeStyle = 'bg-gradient-to-br from-slate-200 to-slate-400 text-royal-950 font-black';
+                else if (rankNumber === 3) badgeStyle = 'bg-gradient-to-br from-amber-600 to-orange-400 text-white font-black';
+
+                const slotDiv = document.createElement('div');
+                slotDiv.className = 'bg-royal-950/60 border border-white/15 rounded-2xl p-3 flex items-center gap-2.5 focus-within:border-amber-400/60 transition';
+                slotDiv.innerHTML = `
+                    <div class="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center text-sm font-display ${badgeStyle}">
+                        ${rankNumber}
+                    </div>
+                    <div class="flex-grow min-w-0">
+                        <label class="block text-[11px] font-bold text-amber-300/90 mb-0.5">${rankTitle}</label>
+                        <input type="text"
+                            value="${escapeHtml(item.name)}"
+                            oninput="updateRankName(${index}, this.value)"
+                            placeholder="اكتبي اسم الفائزة بـ ${rankTitle}..."
+                            class="w-full bg-transparent text-white placeholder-purple-300/40 text-sm sm:text-base font-bold outline-none">
+                    </div>
+                    ${preassignedRanks.length > 1 ? `
+                        <button type="button" onclick="removeRankSlot(${index})" title="حذف هذا المركز" class="p-1.5 rounded-lg text-rose-300/70 hover:text-rose-200 hover:bg-rose-500/20 transition cursor-pointer shrink-0">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    ` : ''}
+                `;
+                container.appendChild(slotDiv);
+            });
+
+            refreshIcons();
+            updateDecoyBadge();
+        }
+
+        function escapeHtml(text) {
+            return (text || '')
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function updateRankName(index, value) {
+            if (preassignedRanks[index]) {
+                preassignedRanks[index].name = value;
+                updateDecoyBadge();
+                hideValidationAlert();
+            }
+        }
+
+        function addRankSlot() {
+            if (preassignedRanks.length >= 20) {
+                showToast('الحد الأقصى هو 20 مركزاً', 'error');
+                return;
+            }
+            preassignedRanks.push({ rank: preassignedRanks.length + 1, name: '' });
+            renderRankSlots();
+        }
+
+        function removeRankSlot(index) {
+            if (preassignedRanks.length <= 1) return;
+            preassignedRanks.splice(index, 1);
+            renderRankSlots();
+        }
+
+        // تعبئة مثال تجريبي يوضح الفكرة
+        function fillDemoSetup() {
+            preassignedRanks = [
+                { rank: 1, name: 'سارة أحمد' },
+                { rank: 2, name: 'نورة محمد' },
+                { rank: 3, name: 'ريم عبدالله' }
+            ];
+            document.getElementById('decoyNamesInput').value = [
+                'لمى خالد', 'جود فهد', 'دانة سعد', 'شهد عبدالعزيز',
+                'لجين عمر', 'هيا سلطان', 'غلا تركي', 'مي ناصر', 'يارا ماجد'
+            ].join('\n');
+            renderRankSlots();
+            showToast('تمت تعبئة مثال جاهز (المركز الثالث: ريم عبدالله)', 'success');
+        }
+
+        // استخراج أسماء التمويه الإضافية
+        function getDecoyNamesList() {
+            const rawText = document.getElementById('decoyNamesInput').value || '';
+            return rawText
+                .split(/[\n،,]+/)
+                .map(name => name.trim())
+                .filter(name => name.length > 0);
+        }
+
+        // تحديث عداد الأسماء الكلي في القرعة
+        function updateDecoyBadge() {
+            const assignedCount = preassignedRanks.filter(r => r.name.trim().length > 0).length;
+            const decoyCount = getDecoyNamesList().length;
+            const total = assignedCount + decoyCount;
+            document.getElementById('decoyCountBadge').textContent = `${total} اسم في القرعة`;
+        }
+
+        // تهيئة Web Audio API للصوت التفاعلي بدون ملفات خارجية
+        function initAudio() {
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) {
+                        audioCtx = new AudioContextClass();
+                    }
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+            } catch (err) {
+                console.warn('تعذر تهيئة الصوت:', err);
+            }
+        }
+
+        function getWhiteNoiseBuffer() {
+            if (!audioCtx) return null;
+            if (noiseBufferCache) return noiseBufferCache;
+            const bufferSize = audioCtx.sampleRate * 1.0;
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+            noiseBufferCache = buffer;
+            return buffer;
+        }
+
+        // 1. صوت قرع الطبول الحماسي المتسارع
+        function playDrumrollHit(progressRatio = 0.5, stepIndex = 0) {
+            if (!isSoundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+
+                const now = audioCtx.currentTime;
+                const isAccent = (stepIndex % 4 === 0);
+                const volume = (0.14 + progressRatio * 0.24) * (isAccent ? 1.25 : 0.85);
+
+                const osc = audioCtx.createOscillator();
+                const oscGain = audioCtx.createGain();
+                osc.type = 'triangle';
+                const startPitch = 175 + (progressRatio * 45) + (isAccent ? 20 : 0);
+                osc.frequency.setValueAtTime(startPitch, now);
+                osc.frequency.exponentialRampToValueAtTime(75, now + 0.08);
+
+                oscGain.gain.setValueAtTime(0.001, now);
+                oscGain.gain.linearRampToValueAtTime(volume * 0.7, now + 0.006);
+                oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+                osc.connect(oscGain);
+                oscGain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.095);
+
+                const noiseBuffer = getWhiteNoiseBuffer();
+                if (noiseBuffer) {
+                    const noise = audioCtx.createBufferSource();
+                    noise.buffer = noiseBuffer;
+
+                    const filter = audioCtx.createBiquadFilter();
+                    filter.type = 'bandpass';
+                    filter.frequency.setValueAtTime(1400 + (progressRatio * 900), now);
+                    filter.Q.setValueAtTime(1.4, now);
+
+                    const noiseGain = audioCtx.createGain();
+                    noiseGain.gain.setValueAtTime(0.001, now);
+                    noiseGain.gain.linearRampToValueAtTime(volume, now + 0.004);
+                    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+
+                    noise.connect(filter);
+                    filter.connect(noiseGain);
+                    noiseGain.connect(audioCtx.destination);
+                    noise.start(now);
+                    noise.stop(now + 0.09);
+                }
+            } catch (err) {
+                console.warn('خطأ في صوت الطبول:', err);
+            }
+        }
+
+        function playCymbalCrash() {
+            if (!isSoundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+                const noiseBuffer = getWhiteNoiseBuffer();
+                if (!noiseBuffer) return;
+
+                const now = audioCtx.currentTime;
+                const noise = audioCtx.createBufferSource();
+                noise.buffer = noiseBuffer;
+
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'highpass';
+                filter.frequency.setValueAtTime(3200, now);
+
+                const gain = audioCtx.createGain();
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(0.32, now + 0.015);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(audioCtx.destination);
+                noise.start(now);
+                noise.stop(now + 0.7);
+            } catch (err) {
+                console.warn('خطأ في صوت الصنج:', err);
+            }
+        }
+
+        // 2. دقات قلب عميقة
+        function playHeartbeatPulse(intensity = 0.5) {
+            if (!isSoundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+
+                const now = audioCtx.currentTime;
+                const gainLevel = 0.25 + (intensity * 0.28);
+
+                const osc1 = audioCtx.createOscillator();
+                const gain1 = audioCtx.createGain();
+                osc1.type = 'sine';
+                osc1.frequency.setValueAtTime(75 + (intensity * 20), now);
+                osc1.frequency.exponentialRampToValueAtTime(32, now + 0.14);
+
+                gain1.gain.setValueAtTime(0.001, now);
+                gain1.gain.linearRampToValueAtTime(gainLevel, now + 0.015);
+                gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+                osc1.connect(gain1);
+                gain1.connect(audioCtx.destination);
+                osc1.start(now);
+                osc1.stop(now + 0.17);
+
+                const dubDelay = Math.max(0.11, 0.17 - (intensity * 0.05));
+                const osc2 = audioCtx.createOscillator();
+                const gain2 = audioCtx.createGain();
+                osc2.type = 'sine';
+                osc2.frequency.setValueAtTime(88 + (intensity * 25), now + dubDelay);
+                osc2.frequency.exponentialRampToValueAtTime(36, now + dubDelay + 0.12);
+
+                gain2.gain.setValueAtTime(0.001, now + dubDelay);
+                gain2.gain.linearRampToValueAtTime(gainLevel * 0.85, now + dubDelay + 0.015);
+                gain2.gain.exponentialRampToValueAtTime(0.001, now + dubDelay + 0.14);
+
+                osc2.connect(gain2);
+                gain2.connect(audioCtx.destination);
+                osc2.start(now + dubDelay);
+                osc2.stop(now + dubDelay + 0.15);
+
+                const padOsc = audioCtx.createOscillator();
+                const padGain = audioCtx.createGain();
+                padOsc.type = 'triangle';
+                padOsc.frequency.setValueAtTime(110 + intensity * 65, now);
+                padGain.gain.setValueAtTime(0.001, now);
+                padGain.gain.linearRampToValueAtTime(0.04 + intensity * 0.05, now + 0.04);
+                padGain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                padOsc.connect(padGain);
+                padGain.connect(audioCtx.destination);
+                padOsc.start(now);
+                padOsc.stop(now + 0.26);
+            } catch (err) {
+                console.warn('خطأ في صوت دقات القلب:', err);
+            }
+        }
+
+        // 3. نبضات مسابقة سريعة
+        function playGameShowPulse(progressRatio = 0.5, stepIndex = 0) {
+            if (!isSoundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                const scaleOffsets = [0, 3, 5, 7, 10, 12];
+                const semitone = scaleOffsets[stepIndex % scaleOffsets.length];
+                const baseFreq = (260 + progressRatio * 340) * Math.pow(2, semitone / 12);
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(baseFreq, now);
+                osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.06, now + 0.08);
+
+                const vol = 0.14 + (progressRatio * 0.14);
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(vol, now + 0.008);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start(now);
+                osc.stop(now + 0.1);
+            } catch (err) {
+                console.warn('خطأ في صوت المسابقة:', err);
+            }
+        }
+
+        function startTensionLoop(durationMs) {
+            stopTensionLoop();
+            const soundType = document.getElementById('tensionSoundSelect').value || 'drumroll';
+            const startTime = performance.now();
+            let step = 0;
+
+            function tickLoop() {
+                const elapsed = performance.now() - startTime;
+                if (elapsed >= durationMs) return;
+
+                const progress = Math.min(1, Math.max(0, elapsed / durationMs));
+                let nextDelay = 150;
+
+                if (soundType === 'drumroll') {
+                    playDrumrollHit(progress, step);
+                    nextDelay = Math.round(165 - (progress * 110));
+                } else if (soundType === 'heartbeat') {
+                    playHeartbeatPulse(progress);
+                    nextDelay = Math.round(650 - (progress * 390));
+                } else {
+                    playGameShowPulse(progress, step);
+                    nextDelay = Math.round(220 - (progress * 145));
+                }
+
+                step++;
+                activeSuspenseTimeout = setTimeout(tickLoop, nextDelay);
+            }
+
+            tickLoop();
+        }
+
+        function stopTensionLoop() {
+            if (activeSuspenseTimeout) {
+                clearTimeout(activeSuspenseTimeout);
+                activeSuspenseTimeout = null;
+            }
+        }
+
+        function previewTensionSound() {
+            if (isDrawing) return;
+            if (!isSoundEnabled) {
+                toggleSound();
+            }
+            if (previewStopTimeout) {
+                clearTimeout(previewStopTimeout);
+                previewStopTimeout = null;
+            }
+            initAudio();
+            startTensionLoop(1800);
+            previewStopTimeout = setTimeout(() => {
+                stopTensionLoop();
+                previewStopTimeout = null;
+            }, 1850);
+        }
+
+        function playTickSound(isUrgent = false, urgencyStep = 0) {
+            if (!isSoundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.type = isUrgent ? 'triangle' : 'sine';
+                const baseFreq = isUrgent ? (950 + urgencyStep * 140) : 720;
+                osc.frequency.setValueAtTime(baseFreq, now);
+                osc.frequency.exponentialRampToValueAtTime(280, now + 0.07);
+
+                gain.gain.setValueAtTime(0.01, now);
+                gain.gain.linearRampToValueAtTime(isUrgent ? 0.28 : 0.18, now + 0.008);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start(now);
+                osc.stop(now + 0.09);
+            } catch (err) {
+                console.warn('خطأ في تشغيل صوت التكتكة:', err);
+            }
+        }
+
+        function playWinFanfare(isGrandFinale = false) {
+            if (!isSoundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+
+                const notes = isGrandFinale
+                    ? [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50, 1318.51]
+                    : [523.25, 659.25, 783.99, 1046.50];
+                const times = isGrandFinale
+                    ? [0, 0.1, 0.2, 0.3, 0.45, 0.58, 0.72]
+                    : [0, 0.1, 0.2, 0.32];
+                const durations = isGrandFinale
+                    ? [0.14, 0.14, 0.14, 0.18, 0.14, 0.16, 0.7]
+                    : [0.15, 0.15, 0.15, 0.5];
+
+                notes.forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + times[idx]);
+
+                    gain.gain.setValueAtTime(0.01, audioCtx.currentTime + times[idx]);
+                    gain.gain.linearRampToValueAtTime(0.34, audioCtx.currentTime + times[idx] + 0.025);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + times[idx] + durations[idx]);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(audioCtx.currentTime + times[idx]);
+                    osc.stop(audioCtx.currentTime + times[idx] + durations[idx] + 0.05);
+                });
+            } catch (err) {
+                console.warn('خطأ في تشغيل نغمة الفوز:', err);
+            }
+        }
+
+        function toggleSound() {
+            isSoundEnabled = !isSoundEnabled;
+            const icon = document.getElementById('soundIcon');
+            const label = document.getElementById('soundLabel');
+
+            if (isSoundEnabled) {
+                icon.setAttribute('data-lucide', 'volume-2');
+                icon.classList.replace('text-rose-400', 'text-amber-400');
+                label.textContent = 'الصوت مفعل';
+                initAudio();
+            } else {
+                icon.setAttribute('data-lucide', 'volume-x');
+                icon.classList.replace('text-amber-400', 'text-rose-400');
+                label.textContent = 'الصوت مكتوم';
+            }
+            refreshIcons();
+        }
+
+        // وضع العرض للجمهور: يخفي لوحة الإعدادات والفائزات المحددة مسبقاً بالكامل
+        function togglePresentationMode() {
+            isPresentationMode = !isPresentationMode;
+            const panel = document.getElementById('setupPanel');
+            const icon = document.getElementById('presentationIcon');
+            const label = document.getElementById('presentationLabel');
+            const btn = document.getElementById('togglePresentationBtn');
+
+            if (isPresentationMode) {
+                panel.classList.add('hidden');
+                icon.setAttribute('data-lucide', 'settings');
+                label.textContent = 'تعديل الإعدادات';
+                btn.classList.remove('text-amber-300', 'border-amber-400/30');
+                btn.classList.add('text-purple-200/70', 'opacity-75', 'hover:opacity-100');
+            } else {
+                panel.classList.remove('hidden');
+                icon.setAttribute('data-lucide', 'monitor-play');
+                label.textContent = 'وضع العرض للجمهور';
+                btn.classList.add('text-amber-300', 'border-amber-400/30');
+                btn.classList.remove('text-purple-200/70', 'opacity-75', 'hover:opacity-100');
+            }
+            refreshIcons();
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+
+            const styles = {
+                success: 'bg-emerald-950/95 border-emerald-400/50 text-emerald-100',
+                error: 'bg-rose-950/95 border-rose-400/50 text-rose-100',
+                info: 'bg-royal-900/95 border-amber-400/40 text-amber-100'
+            };
+
+            const iconName = type === 'success' ? 'check-circle-2' : type === 'error' ? 'alert-triangle' : 'sparkles';
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl border shadow-2xl backdrop-blur-md text-sm font-medium animate-pop-in ${styles[type] || styles.info}`;
+            toast.innerHTML = `
+                <i data-lucide="${iconName}" class="w-5 h-5 shrink-0"></i>
+                <span class="flex-grow">${message}</span>
+            `;
+
+            container.appendChild(toast);
+            refreshIcons();
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-10px)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function showValidationAlert(message) {
+            const alertBox = document.getElementById('validationAlert');
+            const alertText = document.getElementById('validationAlertText');
+            alertText.textContent = message;
+            alertBox.classList.remove('hidden');
+            refreshIcons();
+        }
+
+        function hideValidationAlert() {
+            document.getElementById('validationAlert').classList.add('hidden');
+        }
+
+        function adjustNumber(inputId, delta, min, max) {
+            const input = document.getElementById(inputId);
+            const currentVal = parseInt(input.value, 10);
+            const safeVal = Number.isNaN(currentVal) ? min : currentVal;
+            const nextVal = Math.min(max, Math.max(min, safeVal + delta));
+            input.value = nextVal;
+        }
+
+        function sanitizeNumberInput(inputId, min, max, fallback) {
+            const input = document.getElementById(inputId);
+            const parsed = parseInt(input.value, 10);
+            if (Number.isNaN(parsed)) {
+                input.value = fallback;
+            } else {
+                input.value = Math.min(max, Math.max(min, parsed));
+            }
+        }
+
+        function clearAllRaffleTimers() {
+            if (activeTimerInterval) clearInterval(activeTimerInterval);
+            if (activeShuffleInterval) clearInterval(activeShuffleInterval);
+            if (activeIntermissionTimeout) clearTimeout(activeIntermissionTimeout);
+            if (previewStopTimeout) clearTimeout(previewStopTimeout);
+            stopTensionLoop();
+            activeTimerInterval = null;
+            activeShuffleInterval = null;
+            activeIntermissionTimeout = null;
+            previewStopTimeout = null;
+        }
+
+        function stopRaffle() {
+            clearAllRaffleTimers();
+            isDrawing = false;
+
+            if (currentWinnersList.length > 0) {
+                document.getElementById('countdownBox').classList.add('hidden');
+                document.getElementById('intermissionBox').classList.add('hidden');
+                document.getElementById('finalHeaderBox').classList.remove('hidden');
+                document.getElementById('finalActionsBox').classList.remove('hidden');
+                document.getElementById('finalActionsBox').classList.add('flex');
+                document.getElementById('raffleProgressBadge').textContent = `تم إيقاف العرض (${currentWinnersList.length} فائزات)`;
+            } else {
+                document.getElementById('activeRaffleState').classList.add('hidden');
+                document.getElementById('idleState').classList.remove('hidden');
+            }
+        }
+
+        // بدء السحب وعرض النتائج المحددة مسبقاً بأسلوب السحب الحي
+        function startRaffle() {
+            if (isDrawing) return;
+            hideValidationAlert();
+
+            sanitizeNumberInput('countdownSeconds', 1, 30, 5);
+
+            // جمع المراكز التي تم إدخال أسماء فائزاتها
+            const validRanks = preassignedRanks
+                .map((item, idx) => ({
+                    rank: idx + 1,
+                    name: (item.name || '').trim()
+                }))
+                .filter(item => item.name.length > 0);
+
+            if (validRanks.length === 0) {
+                const msg = 'يرجى كتابة اسم فائزة واحدة على الأقل في خانات المراكز (أو الضغط على "تعبئة مثال تجريبي").';
+                showValidationAlert(msg);
+                showToast(msg, 'error');
+                if (isPresentationMode) togglePresentationMode();
+                return;
+            }
+
+            clearAllRaffleTimers();
+            isDrawing = true;
+            initAudio();
+
+            // ترتيب العرض (تشويقي من الأخير للأول أو من الأول للأخير)
+            const orderInput = document.querySelector('input[name="revealOrder"]:checked');
+            const orderMode = orderInput ? orderInput.value : 'desc';
+
+            raffleQueue = [...validRanks];
+            if (orderMode === 'desc') {
+                raffleQueue.reverse();
+            }
+
+            // تجهيز قائمة الأسماء المتقلبة في الخلفية (تجمع الفائزات + أسماء التمويه)
+            const userDecoys = getDecoyNamesList();
+            const combinedNames = new Set([
+                ...validRanks.map(r => r.name),
+                ...userDecoys
+            ]);
+
+            // إذا كان عدد الأسماء الكلي قليلاً، نضيف أسماء تمويه تلقائية ليكون التقليب واقعياً أمام الجمهور
+            if (combinedNames.size < 6) {
+                fallbackDecoyNames.forEach(n => combinedNames.add(n));
+            }
+
+            activeShufflePool = Array.from(combinedNames);
+            currentWinnersList = [];
+            currentStepIndex = 0;
+
+            document.getElementById('idleState').classList.add('hidden');
+            document.getElementById('activeRaffleState').classList.remove('hidden');
+            document.getElementById('finalHeaderBox').classList.add('hidden');
+            document.getElementById('finalActionsBox').classList.add('hidden');
+            document.getElementById('finalActionsBox').classList.remove('flex');
+            document.getElementById('intermissionBox').classList.add('hidden');
+
+            const grid = document.getElementById('winnersGrid');
+            grid.innerHTML = '';
+            grid.className = raffleQueue.length === 1
+                ? 'w-full max-w-md mx-auto grid grid-cols-1 gap-3.5 mb-5 p-1'
+                : 'w-full grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-5 max-h-[380px] overflow-y-auto p-1';
+
+            runSingleWinnerCountdown();
+        }
+
+        // عد تنازلي مستقل لكل مركز
+        function runSingleWinnerCountdown() {
+            if (!isDrawing || currentStepIndex >= raffleQueue.length) return;
+
+            const currentTarget = raffleQueue[currentStepIndex];
+            const rankTitle = getRankTitle(currentTarget.rank);
+            const countdownSeconds = parseInt(document.getElementById('countdownSeconds').value, 10) || 5;
+
+            document.getElementById('raffleProgressBadge').textContent = `الجولة ${currentStepIndex + 1} من ${raffleQueue.length}`;
+            document.getElementById('currentTargetLabel').textContent = `جاري السحب على ${rankTitle}...`;
+
+            document.getElementById('intermissionBox').classList.add('hidden');
+            document.getElementById('intermissionBox').classList.remove('flex');
+            document.getElementById('countdownBox').classList.remove('hidden');
+
+            const countdownDisplay = document.getElementById('countdownDisplay');
+            const shufflingNameEl = document.getElementById('shufflingName');
+
+            let remaining = countdownSeconds;
+            countdownDisplay.textContent = remaining;
+            if (activeShufflePool.length > 0) {
+                shufflingNameEl.textContent = activeShufflePool[0];
+            }
+
+            startTensionLoop(countdownSeconds * 1000);
+            playTickSound(remaining <= 3, Math.max(0, 4 - remaining));
+
+            activeShuffleInterval = setInterval(() => {
+                if (activeShufflePool.length > 0) {
+                    const randomIndex = Math.floor(Math.random() * activeShufflePool.length);
+                    shufflingNameEl.textContent = activeShufflePool[randomIndex];
+                }
+            }, 65);
+
+            activeTimerInterval = setInterval(() => {
+                remaining--;
+                if (remaining > 0) {
+                    countdownDisplay.textContent = remaining;
+                    const urgencyLevel = remaining <= 3 ? (4 - remaining) : 0;
+                    playTickSound(remaining <= 3, urgencyLevel);
+                } else {
+                    clearInterval(activeTimerInterval);
+                    clearInterval(activeShuffleInterval);
+                    stopTensionLoop();
+                    activeTimerInterval = null;
+                    activeShuffleInterval = null;
+                    revealCurrentStepWinner();
+                }
+            }, 1000);
+        }
+
+        // إعلان الفائزة المحددة لهذا المركز
+        function revealCurrentStepWinner() {
+            if (!isDrawing || currentStepIndex >= raffleQueue.length) return;
+
+            const soundType = document.getElementById('tensionSoundSelect').value || 'drumroll';
+            if (soundType === 'drumroll') {
+                playCymbalCrash();
+            }
+
+            const currentTarget = raffleQueue[currentStepIndex];
+            const rankTitle = getRankTitle(currentTarget.rank);
+
+            // إزالة اسم الفائزة المعلنة من قائمة التقليب التالية لزيادة الواقعية
+            activeShufflePool = activeShufflePool.filter(name => name !== currentTarget.name);
+            currentWinnersList.push(currentTarget);
+
+            const grid = document.getElementById('winnersGrid');
+            const card = document.createElement('div');
+            card.className = 'winner-card rounded-2xl p-4 sm:p-5 flex items-center gap-4 text-right opacity-0 animate-pop-in';
+            card.innerHTML = `
+                <div class="w-12 h-12 shrink-0 rounded-2xl bg-gradient-to-br from-amber-300 to-amber-500 text-royal-950 font-display font-black text-xl flex items-center justify-center shadow-md">
+                    ${currentTarget.rank}
+                </div>
+                <div class="overflow-hidden">
+                    <span class="block text-xs font-bold text-amber-300 mb-0.5">${rankTitle}</span>
+                    <h3 class="font-display font-extrabold text-xl sm:text-2xl text-white truncate" title="${escapeHtml(currentTarget.name)}">
+                        ${escapeHtml(currentTarget.name)}
+                    </h3>
+                </div>
+            `;
+            grid.appendChild(card);
+            grid.scrollTop = grid.scrollHeight;
+
+            currentStepIndex++;
+            const isLastWinner = currentStepIndex >= raffleQueue.length;
+
+            document.getElementById('countdownBox').classList.add('hidden');
+
+            if (!isLastWinner) {
+                playWinFanfare(false);
+                fireCelebrationConfetti(false);
+
+                const nextTarget = raffleQueue[currentStepIndex];
+                const nextTitle = getRankTitle(nextTarget.rank);
+                document.getElementById('intermissionMessage').textContent = `🎉 ألف مبروك لـ "${currentTarget.name}"! نستعد للسحب على ${nextTitle}...`;
+                const intermissionBox = document.getElementById('intermissionBox');
+                intermissionBox.classList.remove('hidden');
+                intermissionBox.classList.add('flex');
+
+                const progressBar = document.getElementById('intermissionProgressBar');
+                progressBar.style.transition = 'none';
+                progressBar.style.width = '100%';
+                void progressBar.offsetWidth;
+                progressBar.style.transition = 'width 3.5s linear';
+                progressBar.style.width = '0%';
+
+                activeIntermissionTimeout = setTimeout(() => {
+                    activeIntermissionTimeout = null;
+                    runSingleWinnerCountdown();
+                }, 3500);
+            } else {
+                isDrawing = false;
+                const intermissionBox = document.getElementById('intermissionBox');
+                intermissionBox.classList.add('hidden');
+                intermissionBox.classList.remove('flex');
+
+                document.getElementById('raffleProgressBadge').textContent = `اكتمل الإعلان (${raffleQueue.length} فائزات)`;
+                const finalHeader = document.getElementById('finalHeaderBox');
+                finalHeader.classList.remove('hidden');
+                finalHeader.classList.add('flex');
+
+                const finalActions = document.getElementById('finalActionsBox');
+                finalActions.classList.remove('hidden');
+                finalActions.classList.add('flex');
+
+                playWinFanfare(true);
+                fireCelebrationConfetti(true);
+            }
+        }
+
+        function skipIntermission() {
+            if (!isDrawing) return;
+            if (activeIntermissionTimeout) {
+                clearTimeout(activeIntermissionTimeout);
+                activeIntermissionTimeout = null;
+            }
+            runSingleWinnerCountdown();
+        }
+
+        function fireCelebrationConfetti(isGrand = false) {
+            if (typeof confetti !== 'function') return;
+            try {
+                const colors = ['#facc15', '#ec4899', '#a855f7', '#ffffff', '#fb7185'];
+                confetti({
+                    particleCount: isGrand ? 105 : 65,
+                    spread: isGrand ? 85 : 65,
+                    origin: { y: 0.6 },
+                    colors: colors
+                });
+
+                if (isGrand) {
+                    setTimeout(() => {
+                        confetti({
+                            particleCount: 55,
+                            angle: 60,
+                            spread: 55,
+                            origin: { x: 0, y: 0.65 },
+                            colors: colors
+                        });
+                        confetti({
+                            particleCount: 55,
+                            angle: 120,
+                            spread: 55,
+                            origin: { x: 1, y: 0.65 },
+                            colors: colors
+                        });
+                    }, 250);
+                }
+            } catch (err) {
+                console.warn('تعذر إطلاق القصاصات:', err);
+            }
+        }
+
+        function copyWinners() {
+            if (currentWinnersList.length === 0) return;
+
+            const sortedForCopy = [...currentWinnersList].sort((a, b) => a.rank - b.rank);
+            const formattedText = "🎉 قائمة الفائزات 🎉\n\n" +
+                sortedForCopy.map(item => `${getRankTitle(item.rank)}: ${item.name}`).join('\n');
+
+            const helper = document.getElementById('clipboardHelper');
+            helper.value = formattedText;
+            helper.select();
+            helper.setSelectionRange(0, 99999);
+
+            try {
+                const copied = document.execCommand('copy');
+                if (copied) {
+                    showToast('تم نسخ قائمة الفائزات بنجاح!', 'success');
+                } else {
+                    showToast('تعذر النسخ التلقائي، يمكنك النسخ يدوياً.', 'error');
+                }
+            } catch (err) {
+                showToast('تعذر النسخ التلقائي، يمكنك النسخ يدوياً.', 'error');
+            }
+        }
+
+        // تهيئة أولية عند تحميل الصفحة
+        renderRankSlots();
+    </script>
+</body>
+</html>
